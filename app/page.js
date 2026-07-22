@@ -294,12 +294,12 @@ export default function HomePage() {
                 />
               </label>
               <label style={styles.label}>
-                Empresa
+                Área
                 <input
                   value={form.company}
                   onChange={(e) => setForm({ ...form, company: e.target.value })}
                   style={styles.input}
-                  placeholder="Empresa"
+                  placeholder="Área"
                 />
               </label>
               <label style={styles.label}>
