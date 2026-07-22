@@ -252,18 +252,17 @@ export default function HomePage() {
       <section style={styles.hero}>
         <div style={styles.heroCopy}>
           <div style={styles.brandRow}>
-            <img
-              src="/certicamara.svg"
-              onError={(e) => {
-                e.currentTarget.src = '/certicamara-logo.svg';
-              }}
-              alt="Logo Certicámara"
-              style={styles.logo}
-            />
-            <div>
-              <div style={styles.brandName}>Certicámara</div>
-              <span style={styles.brandTag}>Certiencuentro 2026</span>
+            <div style={styles.logoFrame}>
+              <img
+                src="/logo_certicamara.png"
+                onError={(e) => {
+                  e.currentTarget.src = '/certicamara-logo.svg';
+                }}
+                alt="Logo Certicámara"
+                style={styles.logo}
+              />
             </div>
+            <span style={styles.brandTag}>Certiencuentro 2026</span>
           </div>
           <h1 style={styles.title}>Trivia interactiva de innovación</h1>
           <p style={styles.subtitle}>
@@ -437,19 +436,23 @@ const styles = {
   },
   brandRow: {
     display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: '10px',
     marginBottom: '16px',
   },
-  logo: {
-    width: '56px',
-    height: '56px',
+  logoFrame: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    padding: '10px 18px',
+    borderRadius: '14px',
+    background: 'rgba(255,255,255,0.95)',
+    boxShadow: '0 10px 24px rgba(0,0,0,0.16)',
   },
-  brandName: {
-    color: '#f7fbff',
-    fontWeight: 800,
-    fontSize: '1.05rem',
-    letterSpacing: '0.02em',
+  logo: {
+    height: '34px',
+    width: 'auto',
+    display: 'block',
   },
   brandTag: {
     color: '#f7c948',
