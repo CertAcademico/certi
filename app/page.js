@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { MAX_ATTEMPTS } from '../lib/constants';
 
 const questions = [
   {
@@ -53,7 +54,6 @@ const questions = [
   },
 ];
 
-const MAX_ATTEMPTS = 2;
 const initialForm = { name: '', company: '', role: '' };
 
 export default function HomePage() {
@@ -72,21 +72,26 @@ export default function HomePage() {
   const [formMessage, setFormMessage] = useState('');
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const saved = window.localStorage.getItem('certicamara-leaderboard');
-    if (saved) {
+    let cancelled = false;
+
+    async function loadLeaderboard() {
       try {
-        setParticipants(JSON.parse(saved));
+        const res = await fetch('/api/leaderboard');
+        const data = await res.json();
+        if (!cancelled) setParticipants(data.participants || []);
       } catch {
-        window.localStorage.removeItem('certicamara-leaderboard');
+        // Deja el último estado conocido si falla una actualización puntual.
       }
     }
-  }, []);
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    window.localStorage.setItem('certicamara-leaderboard', JSON.stringify(participants));
-  }, [participants]);
+    loadLeaderboard();
+    const interval = window.setInterval(loadLeaderboard, 5000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
+  }, []);
 
   useEffect(() => {
     if (!registered || finished || isLocked) return;
@@ -119,22 +124,14 @@ export default function HomePage() {
   const currentQuestion = questions[questionIndex];
   const progressPercent = ((questionIndex + 1) / questions.length) * 100;
   const leaderboard = useMemo(() => {
-    return [...participants].sort((a, b) => b.score - a.score);
+    return [...participants].sort((a, b) => b.score - a.score).slice(0, 10);
   }, [participants]);
 
   function startGame(player) {
-    const nextAttempts = (player?.attempts ?? 0) + 1;
-    const updatedPlayer = {
-      ...player,
-      attempts: nextAttempts,
-      lastScore: 0,
-      score: player?.score ?? 0,
-    };
-
-    setActivePlayer(updatedPlayer);
+    setActivePlayer(player);
     setParticipants((prev) => {
       const filtered = prev.filter((item) => item.id !== player.id);
-      return [updatedPlayer, ...filtered].slice(0, 8);
+      return [player, ...filtered];
     });
     setRegistered(true);
     setFinished(false);
@@ -149,57 +146,74 @@ export default function HomePage() {
     setFormMessage('');
   }
 
+  async function registerAttempt({ name, company, role }) {
+    try {
+      const res = await fetch('/api/leaderboard/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, company, role }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        setFormMessage(data.error || 'No se pudo iniciar la trivia.');
+        return;
+      }
+
+      startGame(data.player);
+    } catch {
+      setFormMessage('No se pudo conectar con el servidor. Intenta de nuevo.');
+    }
+  }
+
   function handleSubmit(e) {
     e.preventDefault();
     const trimmedName = form.name.trim();
     if (!trimmedName) return;
 
-    const normalizedName = trimmedName.toLowerCase();
-    const existing = participants.find((player) => player.name.toLowerCase() === normalizedName);
-
-    if (existing && existing.attempts >= MAX_ATTEMPTS) {
-      setFormMessage(`Ya completaste tus ${MAX_ATTEMPTS} intentos. Tu mejor resultado sigue en el tablero.`);
-      return;
-    }
-
-    const player = existing
-      ? {
-          ...existing,
-          company: form.company.trim() || existing.company || 'Participante',
-          role: form.role.trim() || existing.role || 'Invitado',
-        }
-      : {
-          id: Date.now(),
-          name: trimmedName,
-          company: form.company.trim() || 'Participante',
-          role: form.role.trim() || 'Invitado',
-          score: 0,
-          attempts: 0,
-        };
-
-    startGame(player);
+    registerAttempt({
+      name: trimmedName,
+      company: form.company.trim(),
+      role: form.role.trim(),
+    });
   }
 
-  function finishAttempt() {
+  async function finishAttempt() {
     const scoreForAttempt = currentScore;
-    const bestScore = Math.max(activePlayer?.score ?? 0, scoreForAttempt);
-    const updatedPlayer = {
-      ...(activePlayer || {}),
-      score: bestScore,
-      lastScore: scoreForAttempt,
-    };
-
-    setActivePlayer(updatedPlayer);
-    setParticipants((prev) =>
-      prev.map((player) => (player.id === updatedPlayer.id ? updatedPlayer : player))
-    );
     setFinished(true);
-    setResultSummary({
-      attempt: updatedPlayer.attempts ?? 1,
-      score: scoreForAttempt,
-      bestScore,
-    });
     setFeedback('¡Ronda finalizada!');
+
+    const fallbackBestScore = Math.max(activePlayer?.score ?? 0, scoreForAttempt);
+
+    try {
+      const res = await fetch('/api/leaderboard/finish', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: activePlayer?.id, score: scoreForAttempt }),
+      });
+      const data = await res.json();
+
+      if (res.ok && data.player) {
+        setActivePlayer(data.player);
+        setParticipants((prev) =>
+          prev.map((player) => (player.id === data.player.id ? data.player : player))
+        );
+        setResultSummary({
+          attempt: data.player.attempts ?? 1,
+          score: scoreForAttempt,
+          bestScore: data.player.score,
+        });
+        return;
+      }
+    } catch {
+      // Si falla la sincronización, igual mostramos el resultado local del intento.
+    }
+
+    setResultSummary({
+      attempt: activePlayer?.attempts ?? 1,
+      score: scoreForAttempt,
+      bestScore: fallbackBestScore,
+    });
   }
 
   function handleAnswer(optionIndex) {
@@ -242,7 +256,11 @@ export default function HomePage() {
 
   function startNextAttempt() {
     if (!activePlayer || activePlayer.attempts >= MAX_ATTEMPTS) return;
-    startGame(activePlayer);
+    registerAttempt({
+      name: activePlayer.name,
+      company: activePlayer.company,
+      role: activePlayer.role,
+    });
   }
 
   return (
@@ -359,6 +377,7 @@ export default function HomePage() {
                   <h3 style={styles.resultScore}>{resultSummary?.score ?? 0}/8</h3>
                   <p style={styles.resultText}>Tu mejor puntuación registrada: {activePlayer?.score ?? 0}/8</p>
                   <p style={styles.resultText}>Intento {resultSummary?.attempt ?? 0}/{MAX_ATTEMPTS}</p>
+                  {formMessage ? <p style={styles.formMessage}>{formMessage}</p> : null}
                   {activePlayer?.attempts < MAX_ATTEMPTS ? (
                     <button onClick={startNextAttempt} style={styles.secondaryButton}>
                       Intentar otra vez
@@ -376,7 +395,9 @@ export default function HomePage() {
       <section style={styles.scoreboard}>
         <div style={styles.scoreboardHeader}>
           <h3 style={styles.scoreboardTitle}>Scoreboard en vivo</h3>
-          <span style={styles.scoreboardHint}>Solo se muestra la mejor puntuación de cada participante</span>
+          <span style={styles.scoreboardHint}>
+            Top 10 · mejor puntuación de cada participante{participants.length > 0 ? ` · ${participants.length} registrados` : ''}
+          </span>
         </div>
         {leaderboard.length === 0 ? (
           <p style={styles.emptyState}>Aún no hay participantes registrados.</p>
