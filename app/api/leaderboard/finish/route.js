@@ -1,4 +1,4 @@
-import { redis, LEADERBOARD_KEY } from '../../../../lib/redis';
+import { getParticipant, saveParticipant } from '../../../../lib/redis';
 
 export async function POST(request) {
   const body = await request.json();
@@ -9,7 +9,7 @@ export async function POST(request) {
     return Response.json({ error: 'id requerido' }, { status: 400 });
   }
 
-  const existing = await redis.hget(LEADERBOARD_KEY, id);
+  const existing = await getParticipant(id);
   if (!existing) {
     return Response.json({ error: 'Jugador no encontrado' }, { status: 404 });
   }
@@ -17,7 +17,7 @@ export async function POST(request) {
   const bestScore = Math.max(existing.score ?? 0, score);
   const updated = { ...existing, score: bestScore, lastScore: score };
 
-  await redis.hset(LEADERBOARD_KEY, { [id]: updated });
+  await saveParticipant(updated);
 
   return Response.json({ player: updated });
 }

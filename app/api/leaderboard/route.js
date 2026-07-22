@@ -1,9 +1,8 @@
-import { redis, LEADERBOARD_KEY } from '../../../lib/redis';
+import { getAllParticipants } from '../../../lib/redis';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const entries = await redis.hgetall(LEADERBOARD_KEY);
-  const participants = entries ? Object.values(entries) : [];
+  const participants = await getAllParticipants();
   return Response.json({ participants });
 }

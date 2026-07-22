@@ -1,4 +1,4 @@
-import { redis, LEADERBOARD_KEY } from '../../../../lib/redis';
+import { getParticipant, saveParticipant } from '../../../../lib/redis';
 import { MAX_ATTEMPTS } from '../../../../lib/constants';
 
 export async function POST(request) {
@@ -12,7 +12,7 @@ export async function POST(request) {
   }
 
   const key = name.toLowerCase();
-  const existing = await redis.hget(LEADERBOARD_KEY, key);
+  const existing = await getParticipant(key);
 
   if (existing && existing.attempts >= MAX_ATTEMPTS) {
     return Response.json(
@@ -39,7 +39,7 @@ export async function POST(request) {
         lastScore: 0,
       };
 
-  await redis.hset(LEADERBOARD_KEY, { [key]: player });
+  await saveParticipant(player);
 
   return Response.json({ player });
 }
