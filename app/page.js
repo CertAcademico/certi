@@ -252,7 +252,14 @@ export default function HomePage() {
       <section style={styles.hero}>
         <div style={styles.heroCopy}>
           <div style={styles.brandRow}>
-            <img src="/certicamara-logo.svg" alt="Logo Certicámara" style={styles.logo} />
+            <img
+              src="/certicamara.svg"
+              onError={(e) => {
+                e.currentTarget.src = '/certicamara-logo.svg';
+              }}
+              alt="Logo Certicámara"
+              style={styles.logo}
+            />
             <div>
               <div style={styles.brandName}>Certicámara</div>
               <span style={styles.brandTag}>Certiencuentro 2026</span>
