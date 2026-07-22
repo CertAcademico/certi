@@ -296,7 +296,7 @@ export default function HomePage() {
           </div>
           <h1 style={styles.title}>Trivia interactiva de innovación</h1>
           <p style={styles.subtitle}>
-            Registra a tu participante, responde preguntas en tiempo real y compite por el top del scoreboard.
+            Regístrate y responde las preguntas en tiempo real frente a la trivia de innovación de Certi.
           </p>
           <div style={styles.infoBox}>
             <p style={styles.infoTitle}>Reglas del juego</p>
