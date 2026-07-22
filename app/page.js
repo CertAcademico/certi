@@ -276,10 +276,10 @@ export default function HomePage() {
   }
 
   return (
-    <main style={styles.page}>
+    <main className="page-shell" style={styles.page}>
       <div style={styles.orbOne} />
       <div style={styles.orbTwo} />
-      <section style={styles.hero}>
+      <section className="hero-grid" style={styles.hero}>
         <div style={styles.heroCopy}>
           <div style={styles.brandRow}>
             <div style={styles.logoFrame}>
@@ -308,7 +308,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div style={styles.card}>
+        <div className="card-shell" style={styles.card}>
           {!registered ? (
             <form onSubmit={handleSubmit} style={styles.form}>
               <h2 style={styles.cardTitle}>Regístrate y haz parte del top 5 de los que están en la ola de la innovación &quot;Certi&quot;</h2>
@@ -418,7 +418,7 @@ export default function HomePage() {
             {leaderboard.map((player, index) => (
               <li key={player.id} style={styles.listItem}>
                 <span>{index + 1}. {player.name}</span>
-                <strong>{player.score} pts</strong>
+                <strong style={styles.listScore}>{player.score} pts</strong>
               </li>
             ))}
           </ol>
@@ -432,7 +432,6 @@ const styles = {
   page: {
     position: 'relative',
     minHeight: '100vh',
-    padding: '24px',
     background: 'linear-gradient(135deg, #061b2f 0%, #0a3f6a 45%, #1264b4 100%)',
     overflow: 'hidden',
   },
@@ -459,7 +458,6 @@ const styles = {
   hero: {
     display: 'grid',
     gap: '24px',
-    gridTemplateColumns: '1.15fr 0.95fr',
     alignItems: 'start',
     maxWidth: '1200px',
     margin: '0 auto',
@@ -531,7 +529,6 @@ const styles = {
     background: 'rgba(6, 23, 42, 0.82)',
     border: '1px solid rgba(247, 201, 72, 0.24)',
     borderRadius: '24px',
-    padding: '24px',
     boxShadow: '0 24px 60px rgba(0, 0, 0, 0.3)',
     backdropFilter: 'blur(18px)',
   },
@@ -730,6 +727,10 @@ const styles = {
     borderRadius: '12px',
     background: '#12204a',
     color: '#f5f8ff',
+  },
+  listScore: {
+    flexShrink: 0,
+    whiteSpace: 'nowrap',
   },
   emptyState: {
     color: '#cdd7f3',
