@@ -6,50 +6,62 @@ import { MAX_ATTEMPTS } from '../lib/constants';
 const questions = [
   {
     id: 1,
-    prompt: '¿Qué tecnología permite que una app se vuelva más rápida al cargar solo lo necesario?',
-    options: ['PWA', 'SSR', 'Code Splitting', 'WebSocket'],
-    answer: 2,
+    prompt: '¿Cada cuánto tiempo ocurría un ataque de deepfake en el mundo durante 2024?',
+    options: ['Cada hora', 'Cada 5 minutos', 'Cada día', 'Cada semana'],
+    answer: 1,
   },
   {
     id: 2,
-    prompt: '¿Cuál de estas tendencias está más asociada con la inteligencia artificial generativa?',
-    options: ['B2B', 'LLMs', 'ERP', 'VPN'],
-    answer: 1,
+    prompt: 'Según el pitch, ¿cuáles son los "dos terremotos" que amenazan la confianza digital?',
+    options: ['Identidad y computación cuántica', 'Inflación y regulación', 'Redes sociales y malware', 'Ciberseguridad y competencia'],
+    answer: 0,
   },
   {
     id: 3,
-    prompt: '¿Qué es un MVP en innovación digital?',
-    options: ['Un sistema de pagos', 'Una versión mínima viable del producto', 'Una base de datos grande', 'Un contrato de software'],
-    answer: 1,
+    prompt: '¿Cuánto proyecta Deloitte que alcanzará el fraude con IA generativa en 2027?',
+    options: ['US$4.000 millones', 'US$400 millones', 'US$40.000 millones', 'US$4 millones'],
+    answer: 2,
   },
   {
     id: 4,
-    prompt: '¿Qué valor aporta el análisis de datos en una empresa?',
-    options: ['Reduce los costos de internet', 'Permite tomar decisiones mejor informadas', 'Cambia la temperatura del servidor', 'Elimina los errores humanos'],
-    answer: 1,
+    prompt: 'Según iProov, ¿qué porcentaje de personas detecta un deepfake de alta calidad?',
+    options: ['50%', '25%', '10%', '0,1%'],
+    answer: 3,
   },
   {
     id: 5,
-    prompt: '¿Qué herramienta suele usarse para desplegar apps web de forma rápida en la nube?',
-    options: ['Vercel', 'Excel', 'Photoshop', 'Word'],
+    prompt: '¿Qué publicó NIST en agosto de 2024, marcando un hito en criptografía post-cuántica?',
+    options: ['Los estándares FIPS 203, 204 y 205', 'El estándar ISO 27001', 'El protocolo TLS 2.0', 'La norma GDPR'],
     answer: 0,
   },
   {
     id: 6,
-    prompt: '¿Cuál es el objetivo principal de un diseño centrado en el usuario?',
-    options: ['Aumentar el número de botones', 'Mejorar la experiencia y utilidad', 'Ocultar información', 'Reducir el tiempo de desarrollo'],
+    prompt: '¿Hacia qué año quedan marcados para retiro los algoritmos RSA y de curva elíptica?',
+    options: ['2025', '2030', '2040', '2050'],
     answer: 1,
   },
   {
     id: 7,
-    prompt: '¿Qué caracteriza mejor a una cultura de innovación?',
-    options: ['Evitar experimentar', 'Probar, aprender y iterar', 'Borrar feedback', 'Trabajar sin metas'],
+    prompt: '¿Qué ley colombiana de 2025 convirtió la suplantación con IA en agravante penal?',
+    options: ['Ley 1581 de 2012', 'Ley 2502 de 2025', 'Ley 1273 de 2009', 'Ley 2015 de 2020'],
     answer: 1,
   },
   {
     id: 8,
-    prompt: '¿Qué beneficio ofrece automatizar procesos repetitivos?',
-    options: ['Aumenta la complejidad', 'Reduce errores y ahorra tiempo', 'Duplica los equipos', 'Cambia el idioma del sistema'],
+    prompt: 'Según eIDAS 2.0, ¿qué deben entregar los 27 países de la UE a cada ciudadano para fines de 2026?',
+    options: ['Una billetera de identidad digital', 'Un certificado SSL', 'Una tarjeta SIM europea', 'Un pasaporte biométrico'],
+    answer: 0,
+  },
+  {
+    id: 9,
+    prompt: '¿Cuáles son los tres productos que Certicámara ya construye dentro del PETI 2025-2030?',
+    options: ['Certi Data, Id Wallet y Hub de Autenticación', 'Certi Cloud, Id Pay y Hub Fiscal', 'Data Lake, Blockchain ID y Firewall Hub', 'Certi Chat, Id Score y Hub Legal'],
+    answer: 0,
+  },
+  {
+    id: 10,
+    prompt: '¿Cuáles son las dos apuestas que la GPI recomienda priorizar en el tercer trimestre de 2026?',
+    options: ['Wallet de Identidad Digital y PKI como Servicio', 'PKI Híbrida Post-Cuántica y Anti-Suplantación con IA', 'Certi Data y Hub de Autenticación', 'Blockchain y Metaverso'],
     answer: 1,
   },
 ];
@@ -299,7 +311,7 @@ export default function HomePage() {
         <div style={styles.card}>
           {!registered ? (
             <form onSubmit={handleSubmit} style={styles.form}>
-              <h2 style={styles.cardTitle}>Registro de participante</h2>
+              <h2 style={styles.cardTitle}>Regístrate y haz parte del top 5 de los que están en la ola de la innovación &quot;Certi&quot;</h2>
               {formMessage ? <p style={styles.formMessage}>{formMessage}</p> : null}
               <label style={styles.label}>
                 Nombre
@@ -374,8 +386,8 @@ export default function HomePage() {
               ) : (
                 <div style={styles.resultCard}>
                   <p style={styles.resultLabel}>Resultado final</p>
-                  <h3 style={styles.resultScore}>{resultSummary?.score ?? 0}/8</h3>
-                  <p style={styles.resultText}>Tu mejor puntuación registrada: {activePlayer?.score ?? 0}/8</p>
+                  <h3 style={styles.resultScore}>{resultSummary?.score ?? 0}/{questions.length}</h3>
+                  <p style={styles.resultText}>Tu mejor puntuación registrada: {activePlayer?.score ?? 0}/{questions.length}</p>
                   <p style={styles.resultText}>Intento {resultSummary?.attempt ?? 0}/{MAX_ATTEMPTS}</p>
                   {formMessage ? <p style={styles.formMessage}>{formMessage}</p> : null}
                   {activePlayer?.attempts < MAX_ATTEMPTS ? (
